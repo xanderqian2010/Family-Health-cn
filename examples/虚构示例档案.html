@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>家庭健康档案 · 虚构示例（多人完整版）</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#FFFFFF;color:#1A1A1A;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 32px}
+.eyebrow{color:#B08A2E;font-size:14px;font-weight:700}
+h1{font-size:30px;margin:4px 0}
+.sub{color:#8A8A8A;font-size:13px;margin:0 0 16px}
+h2{color:#0E5E5A;font-size:20px;margin:26px 0 10px;border-bottom:1px solid #E5E5E5;padding-bottom:6px}
+h3{font-size:16px;margin:18px 0 6px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:#F5F5F5;border-radius:10px;padding:12px 16px;flex:1;min-width:110px}
+.stat b{display:block;font-size:26px;color:#1F4E79}
+.stat.red b{color:#C0392B}
+.stat span{font-size:13px;color:#8A8A8A}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{border-bottom:1px solid #E5E5E5;padding:7px 6px;text-align:left;vertical-align:top;word-break:break-word}
+th{color:#0E5E5A}
+.abn,.overdue{color:#C0392B;font-weight:700}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
+.b-red{background:#FBE9E7;color:#C0392B}
+.b-yellow{background:#FFF4D6;color:#8A6D00}
+.b-green{background:#E3F2E6;color:#1E6B34}
+.note{font-size:13px;color:#8A8A8A}
+/* 成员切换：纯CSS单选页签，零脚本 */
+.tabin{position:absolute;opacity:0;pointer-events:none}
+.membernav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.membernav label{cursor:pointer;border:1px solid #0E5E5A;color:#0E5E5A;border-radius:999px;padding:5px 16px;font-size:15px;font-weight:700;background:#FFFFFF}
+.panel{display:none}
+#tab-overview:checked ~ .panels #panel-overview,
+#tab-father:checked ~ .panels #panel-father,
+#tab-mother:checked ~ .panels #panel-mother,
+#tab-self:checked ~ .panels #panel-self,
+#tab-child:checked ~ .panels #panel-child,
+#tab-grandpa:checked ~ .panels #panel-grandpa{display:block}
+#tab-overview:checked ~ .membernav label[for=tab-overview],
+#tab-father:checked ~ .membernav label[for=tab-father],
+#tab-mother:checked ~ .membernav label[for=tab-mother],
+#tab-self:checked ~ .membernav label[for=tab-self],
+#tab-child:checked ~ .membernav label[for=tab-child],
+#tab-grandpa:checked ~ .membernav label[for=tab-grandpa]{background:#0E5E5A;color:#FFFFFF}
+.mhead{background:#F5F5F5;border-radius:12px;padding:16px;margin-top:14px}
+.mhead h2{border:none;margin:0 0 4px;color:#1A1A1A}
+.mhead p{margin:3px 0;font-size:14px}
+.charts,.imggrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:768px){.charts,.imggrid{grid-template-columns:1fr 1fr}}
+.chart,.imgcard{margin:0;background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;padding:12px 10px 8px;break-inside:avoid}
+.chart figcaption{font-size:15px;font-weight:700;margin:0 4px 4px}
+.chart .unit{color:#8A8A8A;font-size:12px;font-weight:400;margin-left:6px}
+.chart svg,.imgcard svg{width:100%;height:auto;display:block}
+.chart .axis{font-size:10px;fill:#8A8A8A}
+.chart .vallabel{font-size:11px;font-weight:700;fill:#1F4E79}
+.chart .abnlabel{fill:#C0392B}
+.chart .bandlabel,.chart .reflabel{font-size:10px;fill:#8A8A8A}
+.chart .reflabel{fill:#C0392B}
+.chartnote{font-size:12px;color:#8A8A8A;margin:2px 4px 4px}
+/* 趋势图数据点悬停标签：纯CSS/SVG，零脚本 */
+.chart .pt{cursor:pointer;outline:none}
+.chart .pt .hit{fill:transparent}
+.chart .pt .tip{opacity:0;pointer-events:none;transition:opacity .12s}
+.chart .pt:hover .tip,.chart .pt:focus .tip{opacity:1}
+.chart .pt:hover .dot,.chart .pt:focus .dot{stroke:#1A1A1A;stroke-width:2}
+.chart .tip rect{fill:#1A1A1A}
+.chart .tip text{fill:#FFFFFF;font-size:11px;font-weight:700}
+.imgcard figcaption{font-size:14px;margin-top:8px}
+.imgmeta{color:#8A8A8A;font-size:12px}
+.cloud-link{color:#1F4E79;font-weight:700}
+.nocloud{color:#8A8A8A;font-size:13px}
+.lightbox{display:none;position:fixed;inset:0;background:rgba(26,26,26,.88);z-index:50;padding:20px;overflow:auto}
+.lightbox:target{display:block}
+.lb-body{background:#FFFFFF;border-radius:12px;max-width:760px;margin:36px auto;padding:18px}
+.lb-body svg{width:100%;height:auto}
+.lb-close{color:#FFFFFF;font-weight:700;text-decoration:none;float:right;font-size:16px}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .wrap{max-width:none;padding:0}
+ .membernav,.lightbox{display:none!important}
+ .panel{display:block!important;break-before:page}
+ #panel-overview{break-before:auto}
+ .chart,.imgcard,.mhead,.stat{break-inside:avoid}
+ tr{break-inside:avoid}
+}
+
+.focusgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:768px){.focusgrid{grid-template-columns:1fr 1fr}}
+.focus-card{background:#F5F5F5;border-left:4px solid #0E5E5A;border-radius:8px;padding:12px 14px;break-inside:avoid}
+.focus-card p{margin:4px 0;font-size:14px}
+.visit-card{border:1px solid #E5E5E5;border-radius:10px;padding:12px 14px;margin:10px 0;break-inside:avoid}
+.visit-card p{margin:3px 0;font-size:14px}
+.part-en{color:#B08A2E;font-size:12px;font-weight:700;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="eyebrow">虚构示例 · 2026-12-26</div>
+<h1>家庭健康管理档案</h1>
+<p class="sub">5 位成员 · 数据全部虚构，仅演示结构与格式 · 最近更新 2026-12-26 · 点成员名切换，打印时全家展开</p>
+
+<input class="tabin" type="radio" name="member" id="tab-overview" checked>
+<input class="tabin" type="radio" name="member" id="tab-father">
+<input class="tabin" type="radio" name="member" id="tab-mother">
+<input class="tabin" type="radio" name="member" id="tab-self">
+<input class="tabin" type="radio" name="member" id="tab-child">
+<input class="tabin" type="radio" name="member" id="tab-grandpa">
+<nav class="membernav" aria-label="成员切换">
+<label for="tab-overview">全家总览</label><label for="tab-father">示例父亲 · 高风险</label><label for="tab-mother">示例母亲 · 中风险</label><label for="tab-child">示例孩子 · 中风险</label><label for="tab-self">示例本人 · 低风险</label><label for="tab-grandpa">示例外公 · 未知</label>
+</nav>
+
+<div class="panels">
+<section class="panel" id="panel-overview">
+<div class="stats">
+<div class="stat"><b>5</b><span>家庭成员</span></div>
+<div class="stat red"><b>1</b><span>高风险</span></div>
+<div class="stat"><b>7</b><span>随访待办</span></div>
+<div class="stat"><b>1</b><span>长期用药</span></div>
+</div>
+
+<h2><span class="part-en">01 · RISK MATRIX</span><br>家庭风险矩阵</h2>
+<table>
+<tr><th>成员</th><th>年龄</th><th>风险等级</th><th>体检次数</th><th>就诊记录</th><th>随访项</th></tr>
+<tr><td>示例父亲</td><td>71</td><td><span class="badge b-red">高风险</span></td><td>3</td><td>2</td><td>2（逾期1）</td></tr>
+<tr><td>示例母亲</td><td>69</td><td><span class="badge b-yellow">中风险</span></td><td>3</td><td>1</td><td>2</td></tr>
+<tr><td>示例孩子</td><td>7</td><td><span class="badge b-yellow">中风险</span></td><td>3</td><td>1</td><td>1</td></tr>
+<tr><td>示例本人</td><td>41</td><td><span class="badge b-green">低风险</span></td><td>3</td><td>1</td><td>1</td></tr>
+<tr><td>示例外公</td><td>78</td><td><span class="badge">未知（无体检）</span></td><td>0</td><td>0</td><td>1</td></tr>
+</table>
+<p class="note">风险等级按未完成随访紧迫度、逾期情况、长期用药与异常项数量整理分级，只看随访紧迫度，是排期与关注顺序，不是医学风险评估，不代表病情轻重。无体检记录标「未知（无体检）」，不猜等级。</p>
+
+<h2><span class="part-en">02 · FOLLOW-UP CALENDAR</span><br>全家随访清单（按截止日期 · 仅未完成）</h2>
+<table>
+<tr><th>成员</th><th>项目</th><th>截止日期</th><th>状态</th></tr>
+<tr><td>示例父亲</td><td>空腹血糖复查</td><td class="overdue">2026-11 · 已逾期</td><td>待复查</td></tr>
+<tr><td>示例外公</td><td>首次体检预约</td><td>2027-01</td><td>待决策</td></tr>
+<tr><td>示例母亲</td><td>乳腺 B 超复查</td><td>2027-02</td><td>待检查</td></tr>
+<tr><td>示例孩子</td><td>视力复查</td><td>2027-03</td><td>待复查</td></tr>
+<tr><td>示例父亲</td><td>心内科复诊</td><td>2027-03</td><td>待就诊</td></tr>
+<tr><td>示例本人</td><td>口腔检查</td><td>2027-04</td><td>待检查</td></tr>
+<tr><td>示例母亲</td><td>甲状腺 B 超复查</td><td>2027-05</td><td>待检查</td></tr>
+</table>
+
+<h2><span class="part-en">03 · MEDICATIONS</span><br>全家用药概览</h2>
+<h3>长期用药</h3>
+<table><tr><th>成员</th><th>药物</th><th>剂量</th><th>频次</th><th>开始</th></tr>
+<tr><td>示例父亲</td><td>示例降压药</td><td>5mg</td><td>每日 1 次</td><td>约 2024-01</td></tr></table>
+<h3>短期用药（急性期 / 按需使用）</h3>
+<p>当前无（示例）。短期用药记开始日期与预计停药日期，到期移出本表进就诊记录。</p>
+<p class="note">云影像链接只存本地版档案，不发公开平台；分享前先评估是否移除链接。影像缩略图为示意占位，真实使用须遮除姓名、证件号、条码后再嵌入。</p>
+</section>
+
+<section class="panel" id="panel-father">
+<div class="mhead"><h2>示例父亲 <span class="badge b-red">高风险</span></h2>
+<p>健康概要：高血压长期用药，空腹血糖临界待复查，腰椎退变随访（示例）</p>
+<table class="pinfo"><tr><th>性别</th><th>年龄</th><th>出生日期</th><th>血型</th><th>过敏史</th><th>慢性病史</th></tr>
+<tr><td>男</td><td>71</td><td>1955 年</td><td>示例血型</td><td>无</td><td>高血压（示例）</td></tr></table>
+<p class="note">身份证号、医保账号：本地保存，示例不填。</p>
+<p class="note">概要格：年龄 71 · 风险等级 高风险 · 最近体检 2026-11 · 随访计划 2 项</p></div>
+
+<h2><span class="part-en">01 · HEALTH FOCUS</span><br>重点关注与随访建议</h2>
+<div class="focusgrid"><div class="focus-card"><b>血糖管理</b><p>空腹血糖 6.1 mmol/L 临界（2026-11 示例机构B），复查已逾期</p><p class="note">下次动作：约内分泌/全科复查空腹血糖与糖化血红蛋白 · 截止：2026-11 已逾期</p></div><div class="focus-card"><b>血压管理</b><p>138/86 mmHg（2026-11），长期用药中</p><p class="note">下次动作：心内科复诊带用药清单与血压记录 · 截止：2027-03</p></div><div class="focus-card"><b>血脂管理</b><p>LDL-C 2.9 mmol/L（2026-11），三年数值见体检追踪</p><p class="note">下次动作：随年度体检复查血脂四项 · 截止：2027-11</p></div><div class="focus-card"><b>腰椎退变随访</b><p>腰椎核磁结论见影像区（2025-12）</p><p class="note">下次动作：症状变化时脊柱外科就诊，带云影像 · 截止：按需</p></div></div>
+
+<h2><span class="part-en">02 · CHECKUP HISTORY</span><br>体检追踪</h2>
+<p class="note">血脂趋势四项分格显示、各自刻度，虚线为参考上限；血糖空腹与糖化分格显示。换机构处断开不连线。</p>
+<div class="charts">
+<figure class="chart"><figcaption>示例父亲 · 血压<span class="unit">mmHg</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例父亲 · 血压趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">70</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">115</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">160</text>
+<line x1="38" y1="47.3" x2="322" y2="47.3" stroke="#C0392B" stroke-dasharray="5 4" opacity="0.7"/>
+<text x="320" y="43.3" text-anchor="end" class="reflabel">收缩压参考上限 140</text>
+<line x1="38" y1="120.7" x2="322" y2="120.7" stroke="#C0392B" stroke-dasharray="5 4" opacity="0.7"/>
+<text x="320" y="116.7" text-anchor="end" class="reflabel">舒张压参考上限 90</text>
+<polyline points="53.0,38.5 116.0,44.4 180.0,50.3 243.0,53.2 307.0,50.3" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 收缩压 146</title><circle class="hit" cx="53.0" cy="38.5" r="14"/><circle cx="53.0" cy="38.5" r="5" fill="#C0392B" class="dot"/><g class="tip"><rect x="2.0" y="4.5" width="181" height="22" rx="6"/><text x="92.5" y="19.5" text-anchor="middle">2024-11 收缩压 146</text></g></g>
+<text x="53.0" y="29.5" text-anchor="middle" class="vallabel abnlabel">146</text>
+<g class="pt" tabindex="0"><title>2025-05 收缩压 142</title><circle class="hit" cx="116.0" cy="44.4" r="14"/><circle cx="116.0" cy="44.4" r="5" fill="#C0392B" class="dot"/><g class="tip"><rect x="25.5" y="10.4" width="181" height="22" rx="6"/><text x="116.0" y="25.4" text-anchor="middle">2025-05 收缩压 142</text></g></g>
+<text x="116.0" y="35.4" text-anchor="middle" class="vallabel abnlabel">142</text>
+<g class="pt" tabindex="0"><title>2025-11 收缩压 138</title><circle class="hit" cx="180.0" cy="50.3" r="14"/><circle cx="180.0" cy="50.3" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="89.5" y="16.3" width="181" height="22" rx="6"/><text x="180.0" y="31.3" text-anchor="middle">2025-11 收缩压 138</text></g></g>
+<text x="180.0" y="41.3" text-anchor="middle" class="vallabel">138</text>
+<g class="pt" tabindex="0"><title>2026-05 收缩压 136</title><circle class="hit" cx="243.0" cy="53.2" r="14"/><circle cx="243.0" cy="53.2" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="152.5" y="19.2" width="181" height="22" rx="6"/><text x="243.0" y="34.2" text-anchor="middle">2026-05 收缩压 136</text></g></g>
+<text x="243.0" y="44.2" text-anchor="middle" class="vallabel">136</text>
+<g class="pt" tabindex="0"><title>2026-11 收缩压 138</title><circle class="hit" cx="307.0" cy="50.3" r="14"/><circle cx="307.0" cy="50.3" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="157.0" y="16.3" width="181" height="22" rx="6"/><text x="247.5" y="31.3" text-anchor="middle">2026-11 收缩压 138</text></g></g>
+<text x="307.0" y="41.3" text-anchor="middle" class="vallabel">138</text>
+<polyline points="53.0,117.7 116.0,120.7 180.0,123.6 243.0,128.0 307.0,126.5" fill="none" stroke="#0E5E5A" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 舒张压 92</title><circle class="hit" cx="53.0" cy="117.7" r="14"/><circle cx="53.0" cy="117.7" r="5" fill="#C0392B" class="dot"/><g class="tip"><rect x="2.0" y="83.7" width="170" height="22" rx="6"/><text x="87.0" y="98.7" text-anchor="middle">2024-11 舒张压 92</text></g></g>
+<text x="53.0" y="108.7" text-anchor="middle" class="vallabel abnlabel">92</text>
+<g class="pt" tabindex="0"><title>2025-05 舒张压 90</title><circle class="hit" cx="116.0" cy="120.7" r="14"/><circle cx="116.0" cy="120.7" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="31.0" y="86.7" width="170" height="22" rx="6"/><text x="116.0" y="101.7" text-anchor="middle">2025-05 舒张压 90</text></g></g>
+<text x="116.0" y="111.7" text-anchor="middle" class="vallabel">90</text>
+<g class="pt" tabindex="0"><title>2025-11 舒张压 88</title><circle class="hit" cx="180.0" cy="123.6" r="14"/><circle cx="180.0" cy="123.6" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="95.0" y="89.6" width="170" height="22" rx="6"/><text x="180.0" y="104.6" text-anchor="middle">2025-11 舒张压 88</text></g></g>
+<text x="180.0" y="114.6" text-anchor="middle" class="vallabel">88</text>
+<g class="pt" tabindex="0"><title>2026-05 舒张压 85</title><circle class="hit" cx="243.0" cy="128.0" r="14"/><circle cx="243.0" cy="128.0" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="158.0" y="94.0" width="170" height="22" rx="6"/><text x="243.0" y="109.0" text-anchor="middle">2026-05 舒张压 85</text></g></g>
+<text x="243.0" y="119.0" text-anchor="middle" class="vallabel">85</text>
+<g class="pt" tabindex="0"><title>2026-11 舒张压 86</title><circle class="hit" cx="307.0" cy="126.5" r="14"/><circle cx="307.0" cy="126.5" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="168.0" y="92.5" width="170" height="22" rx="6"/><text x="253.0" y="107.5" text-anchor="middle">2026-11 舒张压 86</text></g></g>
+<text x="307.0" y="117.5" text-anchor="middle" class="vallabel">86</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="116.0" y="168" text-anchor="middle" class="axis">2025-05</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="243.0" y="168" text-anchor="middle" class="axis">2026-05</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">藏青＝收缩压，深青＝舒张压；红虚线为参考上限，红点为超参考值。同一机构连续测量（虚构）。</p>
+</figure>
+<figure class="chart"><figcaption>示例父亲 · 空腹血糖<span class="unit">mmol/L</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例父亲 · 空腹血糖趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<rect x="38" y="69.3" width="284" height="80.7" fill="#D6E4F0" opacity="0.55"/>
+<text x="320" y="80.3" text-anchor="end" class="bandlabel">参考区间 3.9–6.1（图内截取）</text>
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">5</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">5.9</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">6.8</text>
+<polyline points="53.0,91.3 180.0,76.7" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<polyline points="243.0,54.7 307.0,69.3" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 机构A 5.8</title><circle class="hit" cx="53.0" cy="91.3" r="14"/><circle cx="53.0" cy="91.3" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="2.0" y="57.3" width="181" height="22" rx="6"/><text x="92.5" y="72.3" text-anchor="middle">2024-11 机构A 5.8</text></g></g>
+<text x="53.0" y="82.3" text-anchor="middle" class="vallabel">5.8</text>
+<g class="pt" tabindex="0"><title>2025-11 机构A 6.0</title><circle class="hit" cx="180.0" cy="76.7" r="14"/><circle cx="180.0" cy="76.7" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="89.5" y="42.7" width="181" height="22" rx="6"/><text x="180.0" y="57.7" text-anchor="middle">2025-11 机构A 6.0</text></g></g>
+<text x="180.0" y="67.7" text-anchor="middle" class="vallabel">6</text>
+<g class="pt" tabindex="0"><title>2026-05 机构B 6.3</title><circle class="hit" cx="243.0" cy="54.7" r="14"/><rect x="238.0" y="49.7" width="10" height="10" fill="#C0392B" class="dot"/><g class="tip"><rect x="152.5" y="20.7" width="181" height="22" rx="6"/><text x="243.0" y="35.7" text-anchor="middle">2026-05 机构B 6.3</text></g></g>
+<text x="243.0" y="45.7" text-anchor="middle" class="vallabel abnlabel">6.3</text>
+<g class="pt" tabindex="0"><title>2026-11 机构B 6.1</title><circle class="hit" cx="307.0" cy="69.3" r="14"/><rect x="303.0" y="65.3" width="8" height="8" fill="#1F4E79" class="dot"/><g class="tip"><rect x="157.0" y="35.3" width="181" height="22" rx="6"/><text x="247.5" y="50.3" text-anchor="middle">2026-11 机构B 6.1</text></g></g>
+<text x="307.0" y="60.3" text-anchor="middle" class="vallabel">6.1</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="243.0" y="168" text-anchor="middle" class="axis">2026-05</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">圆点＝示例机构A，方点＝示例机构B；换机构处断开不连线，不跨机构算涨跌（虚构）。</p>
+</figure>
+<figure class="chart"><figcaption>示例父亲 · 糖化血红蛋白<span class="unit">%</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例父亲 · 糖化血红蛋白趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<rect x="38" y="51.0" width="284" height="99.0" fill="#D6E4F0" opacity="0.55"/>
+<text x="320" y="62.0" text-anchor="end" class="bandlabel">参考上限 6.5 以下（图内截取）</text>
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">5</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">6</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">7</text>
+<polyline points="53.0,90.6 180.0,84.0 307.0,77.4" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 HbA1c 5.9</title><circle class="hit" cx="53.0" cy="90.6" r="14"/><circle cx="53.0" cy="90.6" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="2.0" y="56.6" width="203" height="22" rx="6"/><text x="103.5" y="71.6" text-anchor="middle">2024-11 HbA1c 5.9</text></g></g>
+<text x="53.0" y="81.6" text-anchor="middle" class="vallabel">5.9</text>
+<g class="pt" tabindex="0"><title>2025-11 HbA1c 6.0</title><circle class="hit" cx="180.0" cy="84.0" r="14"/><circle cx="180.0" cy="84.0" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="78.5" y="50.0" width="203" height="22" rx="6"/><text x="180.0" y="65.0" text-anchor="middle">2025-11 HbA1c 6.0</text></g></g>
+<text x="180.0" y="75.0" text-anchor="middle" class="vallabel">6</text>
+<g class="pt" tabindex="0"><title>2026-11 HbA1c 6.1</title><circle class="hit" cx="307.0" cy="77.4" r="14"/><circle cx="307.0" cy="77.4" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="135.0" y="43.4" width="203" height="22" rx="6"/><text x="236.5" y="58.4" text-anchor="middle">2026-11 HbA1c 6.1</text></g></g>
+<text x="307.0" y="68.4" text-anchor="middle" class="vallabel">6.1</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">与空腹血糖分格显示，不混轴（虚构）。</p>
+</figure>
+<figure class="chart"><figcaption>示例父亲 · 总胆固醇 TC<span class="unit">mmol/L</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例父亲 · 总胆固醇 TC趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<rect x="38" y="84.0" width="284" height="66.0" fill="#D6E4F0" opacity="0.55"/>
+<text x="320" y="95.0" text-anchor="end" class="bandlabel">参考上限 5.2 以下</text>
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">4</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">5.2</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">6.4</text>
+<polyline points="53.0,62.0 180.0,78.5 307.0,95.0" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 总胆固醇 TC 5.6</title><circle class="hit" cx="53.0" cy="62.0" r="14"/><circle cx="53.0" cy="62.0" r="5" fill="#C0392B" class="dot"/><g class="tip"><rect x="2.0" y="28.0" width="225" height="22" rx="6"/><text x="114.5" y="43.0" text-anchor="middle">2024-11 总胆固醇 TC 5.6</text></g></g>
+<text x="53.0" y="53.0" text-anchor="middle" class="vallabel abnlabel">5.6</text>
+<g class="pt" tabindex="0"><title>2025-11 总胆固醇 TC 5.3</title><circle class="hit" cx="180.0" cy="78.5" r="14"/><circle cx="180.0" cy="78.5" r="5" fill="#C0392B" class="dot"/><g class="tip"><rect x="67.5" y="44.5" width="225" height="22" rx="6"/><text x="180.0" y="59.5" text-anchor="middle">2025-11 总胆固醇 TC 5.3</text></g></g>
+<text x="180.0" y="69.5" text-anchor="middle" class="vallabel abnlabel">5.3</text>
+<g class="pt" tabindex="0"><title>2026-11 总胆固醇 TC 5.0</title><circle class="hit" cx="307.0" cy="95.0" r="14"/><circle cx="307.0" cy="95.0" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="113.0" y="61.0" width="225" height="22" rx="6"/><text x="225.5" y="76.0" text-anchor="middle">2026-11 总胆固醇 TC 5.0</text></g></g>
+<text x="307.0" y="86.0" text-anchor="middle" class="vallabel">5</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">血脂四项分格显示、各自刻度（虚构）。</p>
+</figure>
+<figure class="chart"><figcaption>示例父亲 · 甘油三酯 TG<span class="unit">mmol/L</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例父亲 · 甘油三酯 TG趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<rect x="38" y="84.0" width="284" height="66.0" fill="#D6E4F0" opacity="0.55"/>
+<text x="320" y="95.0" text-anchor="end" class="bandlabel">参考上限 1.7 以下</text>
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">1.2</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">1.7</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">2.2</text>
+<polyline points="53.0,57.6 180.0,84.0 307.0,110.4" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 甘油三酯 TG 1.9</title><circle class="hit" cx="53.0" cy="57.6" r="14"/><circle cx="53.0" cy="57.6" r="5" fill="#C0392B" class="dot"/><g class="tip"><rect x="2.0" y="23.6" width="225" height="22" rx="6"/><text x="114.5" y="38.6" text-anchor="middle">2024-11 甘油三酯 TG 1.9</text></g></g>
+<text x="53.0" y="48.6" text-anchor="middle" class="vallabel abnlabel">1.9</text>
+<g class="pt" tabindex="0"><title>2025-11 甘油三酯 TG 1.7</title><circle class="hit" cx="180.0" cy="84.0" r="14"/><circle cx="180.0" cy="84.0" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="67.5" y="50.0" width="225" height="22" rx="6"/><text x="180.0" y="65.0" text-anchor="middle">2025-11 甘油三酯 TG 1.7</text></g></g>
+<text x="180.0" y="75.0" text-anchor="middle" class="vallabel">1.7</text>
+<g class="pt" tabindex="0"><title>2026-11 甘油三酯 TG 1.5</title><circle class="hit" cx="307.0" cy="110.4" r="14"/><circle cx="307.0" cy="110.4" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="113.0" y="76.4" width="225" height="22" rx="6"/><text x="225.5" y="91.4" text-anchor="middle">2026-11 甘油三酯 TG 1.5</text></g></g>
+<text x="307.0" y="101.4" text-anchor="middle" class="vallabel">1.5</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">血脂四项分格显示、各自刻度（虚构）。</p>
+</figure>
+<figure class="chart"><figcaption>示例父亲 · LDL-C<span class="unit">mmol/L</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例父亲 · LDL-C趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<rect x="38" y="67.5" width="284" height="82.5" fill="#D6E4F0" opacity="0.55"/>
+<text x="320" y="78.5" text-anchor="end" class="bandlabel">参考上限 3.4 以下</text>
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">2.4</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">3.2</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">4</text>
+<polyline points="53.0,51.0 180.0,84.0 307.0,108.8" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 LDL-C 3.6</title><circle class="hit" cx="53.0" cy="51.0" r="14"/><circle cx="53.0" cy="51.0" r="5" fill="#C0392B" class="dot"/><g class="tip"><rect x="2.0" y="17.0" width="203" height="22" rx="6"/><text x="103.5" y="32.0" text-anchor="middle">2024-11 LDL-C 3.6</text></g></g>
+<text x="53.0" y="42.0" text-anchor="middle" class="vallabel abnlabel">3.6</text>
+<g class="pt" tabindex="0"><title>2025-11 LDL-C 3.2</title><circle class="hit" cx="180.0" cy="84.0" r="14"/><circle cx="180.0" cy="84.0" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="78.5" y="50.0" width="203" height="22" rx="6"/><text x="180.0" y="65.0" text-anchor="middle">2025-11 LDL-C 3.2</text></g></g>
+<text x="180.0" y="75.0" text-anchor="middle" class="vallabel">3.2</text>
+<g class="pt" tabindex="0"><title>2026-11 LDL-C 2.9</title><circle class="hit" cx="307.0" cy="108.8" r="14"/><circle cx="307.0" cy="108.8" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="135.0" y="74.8" width="203" height="22" rx="6"/><text x="236.5" y="89.8" text-anchor="middle">2026-11 LDL-C 2.9</text></g></g>
+<text x="307.0" y="99.8" text-anchor="middle" class="vallabel">2.9</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">浅蓝阴影为参考范围，红点为超参考值；血脂四项各画一张小图，不共用坐标轴（虚构）。</p>
+</figure>
+<figure class="chart"><figcaption>示例父亲 · HDL-C<span class="unit">mmol/L</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例父亲 · HDL-C趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<rect x="38" y="18.0" width="284" height="99.0" fill="#D6E4F0" opacity="0.55"/>
+<text x="320" y="29.0" text-anchor="end" class="bandlabel">参考下限 1.0 以上（图内截取）</text>
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">0.8</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">1.2</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">1.6</text>
+<polyline points="53.0,100.5 180.0,84.0 307.0,67.5" fill="none" stroke="#0E5E5A" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 HDL-C 1.1</title><circle class="hit" cx="53.0" cy="100.5" r="14"/><circle cx="53.0" cy="100.5" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="2.0" y="66.5" width="203" height="22" rx="6"/><text x="103.5" y="81.5" text-anchor="middle">2024-11 HDL-C 1.1</text></g></g>
+<text x="53.0" y="91.5" text-anchor="middle" class="vallabel">1.1</text>
+<g class="pt" tabindex="0"><title>2025-11 HDL-C 1.2</title><circle class="hit" cx="180.0" cy="84.0" r="14"/><circle cx="180.0" cy="84.0" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="78.5" y="50.0" width="203" height="22" rx="6"/><text x="180.0" y="65.0" text-anchor="middle">2025-11 HDL-C 1.2</text></g></g>
+<text x="180.0" y="75.0" text-anchor="middle" class="vallabel">1.2</text>
+<g class="pt" tabindex="0"><title>2026-11 HDL-C 1.3</title><circle class="hit" cx="307.0" cy="67.5" r="14"/><circle cx="307.0" cy="67.5" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="135.0" y="33.5" width="203" height="22" rx="6"/><text x="236.5" y="48.5" text-anchor="middle">2026-11 HDL-C 1.3</text></g></g>
+<text x="307.0" y="58.5" text-anchor="middle" class="vallabel">1.3</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">HDL-C 看下限，与其他三项方向不同，不共轴（虚构）。</p>
+</figure>
+</div>
+<table>
+<tr><th>年份</th><th>异常概要</th><th>血压</th><th>空腹血糖</th><th>LDL-C</th><th>机构</th></tr>
+<tr><td>2024</td><td>血压、LDL-C 超参考（示例）</td><td class="abn">146/92</td><td>5.8</td><td class="abn">3.6</td><td>示例机构A</td></tr>
+<tr><td>2025</td><td>总胆固醇超参考（示例）</td><td>138/88</td><td>6.0</td><td>3.2</td><td>示例机构A</td></tr>
+<tr><td>2026</td><td>空腹血糖临界（示例）</td><td>138/86</td><td>6.1</td><td>2.9</td><td>示例机构B</td></tr>
+</table>
+
+<h2><span class="part-en">03 · IMAGING &amp; REPORTS</span><br>影像与报告</h2>
+<div class="imggrid">
+<figure class="imgcard">
+<a href="#img-f-mri" aria-label="放大查看示例父亲 · 腰椎核磁 2025-12示意图"><svg viewBox="0 0 200 124" role="img" aria-label="示例父亲 · 腰椎核磁 2025-12示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><rect x="70" y="8" width="60" height="104" rx="8" fill="#1F4E79" opacity="0.85"/><rect x="82" y="16" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="32" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="48" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="64" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="80" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="96" width="36" height="11" rx="3" fill="#D6E4F0"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg></a>
+<figcaption><b>示例父亲 · 腰椎核磁 2025-12</b><br>结论摘录：腰椎退行性改变，L4/5 椎间盘膨出（示例原文）<br><span class="imgmeta">原件编号 F-2025-04 · 点击缩略图放大</span><br><a class="cloud-link" href="https://example.invalid/cloud-imaging-demo" target="_blank" rel="noopener">云影像（示例占位链接）</a></figcaption>
+</figure>
+<div class="lightbox" id="img-f-mri"><a class="lb-close" href="#_" aria-label="关闭大图">✕ 关闭</a>
+<div class="lb-body"><svg viewBox="0 0 200 124" role="img" aria-label="示例父亲 · 腰椎核磁 2025-12示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><rect x="70" y="8" width="60" height="104" rx="8" fill="#1F4E79" opacity="0.85"/><rect x="82" y="16" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="32" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="48" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="64" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="80" width="36" height="11" rx="3" fill="#D6E4F0"/><rect x="82" y="96" width="36" height="11" rx="3" fill="#D6E4F0"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg><p><b>示例父亲 · 腰椎核磁 2025-12</b>（示意占位图，真实使用替换为遮除姓名证件后的报告缩略图）</p>
+<p>结论摘录：结论摘录：腰椎退行性改变，L4/5 椎间盘膨出（示例原文）</p><p class="imgmeta">原件编号 F-2025-04 · 细节以原件与云影像为准，缩略图不是诊断依据</p></div></div>
+<figure class="imgcard">
+<a href="#img-f-ct" aria-label="放大查看示例父亲 · 胸部CT 2025-11示意图"><svg viewBox="0 0 200 124" role="img" aria-label="示例父亲 · 胸部CT 2025-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><ellipse cx="72" cy="62" rx="34" ry="44" fill="#1F4E79" opacity="0.8"/><ellipse cx="128" cy="62" rx="34" ry="44" fill="#1F4E79" opacity="0.8"/><ellipse cx="100" cy="66" rx="16" ry="24" fill="#D6E4F0"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg></a>
+<figcaption><b>示例父亲 · 胸部CT 2025-11</b><br>结论摘录：双肺纹理清晰，未见明显异常（示例原文）<br><span class="imgmeta">原件编号 F-2025-03 · 点击缩略图放大</span><br><span class="nocloud">无云影像，看原件</span></figcaption>
+</figure>
+<div class="lightbox" id="img-f-ct"><a class="lb-close" href="#_" aria-label="关闭大图">✕ 关闭</a>
+<div class="lb-body"><svg viewBox="0 0 200 124" role="img" aria-label="示例父亲 · 胸部CT 2025-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><ellipse cx="72" cy="62" rx="34" ry="44" fill="#1F4E79" opacity="0.8"/><ellipse cx="128" cy="62" rx="34" ry="44" fill="#1F4E79" opacity="0.8"/><ellipse cx="100" cy="66" rx="16" ry="24" fill="#D6E4F0"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg><p><b>示例父亲 · 胸部CT 2025-11</b>（示意占位图，真实使用替换为遮除姓名证件后的报告缩略图）</p>
+<p>结论摘录：结论摘录：双肺纹理清晰，未见明显异常（示例原文）</p><p class="imgmeta">原件编号 F-2025-03 · 细节以原件与云影像为准，缩略图不是诊断依据</p></div></div>
+<figure class="imgcard">
+<a href="#img-f-ecg" aria-label="放大查看示例父亲 · 心电图 2026-11示意图"><svg viewBox="0 0 200 124" role="img" aria-label="示例父亲 · 心电图 2026-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><polyline points="8,66 44,66 56,40 68,88 80,66 112,66 124,34 136,92 148,66 192,66" fill="none" stroke="#C0392B" stroke-width="3"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg></a>
+<figcaption><b>示例父亲 · 心电图 2026-11</b><br>结论摘录：窦性心律（示例原文）<br><span class="imgmeta">原件编号 F-2026-02 · 点击缩略图放大</span><br><span class="nocloud">无云影像，看原件</span></figcaption>
+</figure>
+<div class="lightbox" id="img-f-ecg"><a class="lb-close" href="#_" aria-label="关闭大图">✕ 关闭</a>
+<div class="lb-body"><svg viewBox="0 0 200 124" role="img" aria-label="示例父亲 · 心电图 2026-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><polyline points="8,66 44,66 56,40 68,88 80,66 112,66 124,34 136,92 148,66 192,66" fill="none" stroke="#C0392B" stroke-width="3"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg><p><b>示例父亲 · 心电图 2026-11</b>（示意占位图，真实使用替换为遮除姓名证件后的报告缩略图）</p>
+<p>结论摘录：结论摘录：窦性心律（示例原文）</p><p class="imgmeta">原件编号 F-2026-02 · 细节以原件与云影像为准，缩略图不是诊断依据</p></div></div>
+</div>
+<table>
+<tr><th>编号</th><th>日期</th><th>类型</th><th>结论摘录（原文）</th><th>原件位置</th></tr>
+<tr><td>F-2026-02</td><td>2026-11</td><td>心电图</td><td>窦性心律（示例）</td><td>reports/父亲/2026-11-心电图.pdf</td></tr>
+<tr><td>F-2026-01</td><td>2026-11</td><td>体检</td><td>空腹血糖 6.1 mmol/L，临界（示例）</td><td>reports/父亲/2026-11-体检报告.pdf</td></tr>
+<tr><td>F-2025-04</td><td>2025-12</td><td>腰椎核磁</td><td>腰椎退行性改变，L4/5 椎间盘膨出（示例）</td><td>reports/父亲/2025-12-腰椎核磁-报告.pdf</td></tr>
+<tr><td>F-2025-03</td><td>2025-11</td><td>胸部CT</td><td>双肺纹理清晰，未见明显异常（示例）</td><td>reports/父亲/2025-11-胸部CT-报告.pdf</td></tr>
+</table>
+
+<h2><span class="part-en">04 · MEDICAL VISITS</span><br>就诊记录</h2>
+<div class="visit-card"><p><b>2026-09</b> · 高血压复诊 · 示例医院</p>
+<p>症状：无特殊不适（示例）　检查：血压测量　治疗：维持用药</p><p class="note">后续：2027-03 心内科复诊 · 原件编号 F-2026-01</p></div><div class="visit-card"><p><b>2025-12</b> · 腰痛就诊 · 示例医院</p>
+<p>症状：腰部酸痛（示例）　检查：腰椎核磁　治疗：保守观察，医嘱随访</p><p class="note">后续：症状变化再就诊 · 原件编号 F-2025-04</p></div>
+
+<h2><span class="part-en">05 · MEDICATIONS</span><br>用药清单</h2>
+<table><tr><th>药名</th><th>剂量</th><th>频次</th><th>用途（照医嘱）</th><th>开始</th><th>开药医院</th></tr>
+<tr><td>示例降压药</td><td>5mg</td><td>每日 1 次</td><td>降压</td><td>约 2024-01</td><td>示例医院</td></tr></table>
+
+<h2><span class="part-en">06 · FOLLOW-UP</span><br>随访计划</h2>
+<table><tr><th>项目</th><th>间隔</th><th>下次日期</th><th>依据</th><th>状态</th></tr><tr><td>空腹血糖复查</td><td>3 个月</td><td class="overdue">2026-11 · 已逾期</td><td>2026-08 门诊建议</td><td>待复查</td></tr><tr><td>心内科复诊</td><td>6 个月</td><td class="">2027-03</td><td>2026-09 门诊医嘱</td><td>待就诊</td></tr></table>
+</section>
+
+<section class="panel" id="panel-mother">
+<div class="mhead"><h2>示例母亲 <span class="badge b-yellow">中风险</span></h2>
+<p>健康概要：甲状腺结节与乳腺结节随访中（示例）</p>
+<table class="pinfo"><tr><th>性别</th><th>年龄</th><th>出生日期</th><th>血型</th><th>过敏史</th><th>慢性病史</th></tr>
+<tr><td>女</td><td>69</td><td>1957 年</td><td>示例血型</td><td>无</td><td>甲状腺结节随访（示例）</td></tr></table>
+<p class="note">身份证号、医保账号：本地保存，示例不填。</p>
+<p class="note">概要格：年龄 69 · 风险等级 中风险 · 最近体检 2026-11 · 随访计划 2 项</p></div>
+
+<h2><span class="part-en">01 · HEALTH FOCUS</span><br>重点关注与随访建议</h2>
+<div class="focusgrid"><div class="focus-card"><b>甲状腺结节随访</b><p>右叶结节约 6mm×4mm（2026-11 B超示例原文）</p><p class="note">下次动作：6 个月后 B 超复查，带上次报告对比 · 截止：2027-05</p></div><div class="focus-card"><b>乳腺结节随访</b><p>体检建议 3 个月后 B 超复查（示例）</p><p class="note">下次动作：约乳腺 B 超 · 截止：2027-02</p></div></div>
+
+<h2><span class="part-en">02 · CHECKUP HISTORY</span><br>体检追踪</h2>
+<div class="charts">
+<figure class="chart"><figcaption>示例母亲 · TSH<span class="unit">mIU/L</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例母亲 · TSH趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<rect x="38" y="57.6" width="284" height="86.5" fill="#D6E4F0" opacity="0.55"/>
+<text x="320" y="68.6" text-anchor="end" class="bandlabel">参考区间 0.27–4.2</text>
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">0</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">3</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">6</text>
+<polyline points="53.0,88.4 180.0,70.8 307.0,59.8" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 TSH 2.8</title><circle class="hit" cx="53.0" cy="88.4" r="14"/><circle cx="53.0" cy="88.4" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="2.0" y="54.4" width="181" height="22" rx="6"/><text x="92.5" y="69.4" text-anchor="middle">2024-11 TSH 2.8</text></g></g>
+<text x="53.0" y="79.4" text-anchor="middle" class="vallabel">2.8</text>
+<g class="pt" tabindex="0"><title>2025-11 TSH 3.6</title><circle class="hit" cx="180.0" cy="70.8" r="14"/><circle cx="180.0" cy="70.8" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="89.5" y="36.8" width="181" height="22" rx="6"/><text x="180.0" y="51.8" text-anchor="middle">2025-11 TSH 3.6</text></g></g>
+<text x="180.0" y="61.8" text-anchor="middle" class="vallabel">3.6</text>
+<g class="pt" tabindex="0"><title>2026-11 TSH 4.1</title><circle class="hit" cx="307.0" cy="59.8" r="14"/><circle cx="307.0" cy="59.8" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="157.0" y="25.8" width="181" height="22" rx="6"/><text x="247.5" y="40.8" text-anchor="middle">2026-11 TSH 4.1</text></g></g>
+<text x="307.0" y="50.8" text-anchor="middle" class="vallabel">4.1</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">甲状腺随访指标与 B 超报告一起看；数值临界与否照当次报告参考范围（虚构）。</p>
+</figure>
+<figure class="chart"><figcaption>示例母亲 · 体重<span class="unit">kg</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例母亲 · 体重趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">54</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">59</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">64</text>
+<polyline points="53.0,97.2 180.0,84.0 307.0,70.8" fill="none" stroke="#0E5E5A" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 体重 58kg</title><circle class="hit" cx="53.0" cy="97.2" r="14"/><circle cx="53.0" cy="97.2" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="2.0" y="63.2" width="181" height="22" rx="6"/><text x="92.5" y="78.2" text-anchor="middle">2024-11 体重 58kg</text></g></g>
+<text x="53.0" y="88.2" text-anchor="middle" class="vallabel">58</text>
+<g class="pt" tabindex="0"><title>2025-11 体重 59kg</title><circle class="hit" cx="180.0" cy="84.0" r="14"/><circle cx="180.0" cy="84.0" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="89.5" y="50.0" width="181" height="22" rx="6"/><text x="180.0" y="65.0" text-anchor="middle">2025-11 体重 59kg</text></g></g>
+<text x="180.0" y="75.0" text-anchor="middle" class="vallabel">59</text>
+<g class="pt" tabindex="0"><title>2026-11 体重 60kg</title><circle class="hit" cx="307.0" cy="70.8" r="14"/><circle cx="307.0" cy="70.8" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="157.0" y="36.8" width="181" height="22" rx="6"/><text x="247.5" y="51.8" text-anchor="middle">2026-11 体重 60kg</text></g></g>
+<text x="307.0" y="61.8" text-anchor="middle" class="vallabel">60</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">无统一参考区间时不画阴影带，只看自身走势；纵轴留白，不截断夸大（虚构）。</p>
+</figure>
+</div>
+<table>
+<tr><th>年份</th><th>异常概要</th><th>TSH</th><th>体重</th><th>机构</th></tr>
+<tr><td>2024</td><td>甲状腺结节随访（示例）</td><td>2.8</td><td>58</td><td>示例机构A</td></tr>
+<tr><td>2025</td><td>甲状腺结节随访（示例）</td><td>3.6</td><td>59</td><td>示例机构A</td></tr>
+<tr><td>2026</td><td>甲状腺、乳腺结节随访（示例）</td><td>4.1</td><td>60</td><td>示例机构A</td></tr>
+</table>
+
+<h2><span class="part-en">03 · IMAGING &amp; REPORTS</span><br>影像与报告</h2>
+<div class="imggrid">
+<figure class="imgcard">
+<a href="#img-m-us" aria-label="放大查看示例母亲 · 甲状腺B超 2026-11示意图"><svg viewBox="0 0 200 124" role="img" aria-label="示例母亲 · 甲状腺B超 2026-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><path d="M100 14 L40 108 A72 72 0 0 0 160 108 Z" fill="#1F4E79" opacity="0.8"/><circle cx="112" cy="72" r="13" fill="#D6E4F0"/><circle cx="112" cy="72" r="5" fill="#0E5E5A"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg></a>
+<figcaption><b>示例母亲 · 甲状腺B超 2026-11</b><br>结论摘录：甲状腺右叶结节，大小约 6mm×4mm，建议 6 个月复查（示例原文）<br><span class="imgmeta">原件编号 M-2026-02 · 点击缩略图放大</span><br><a class="cloud-link" href="https://example.invalid/cloud-imaging-demo" target="_blank" rel="noopener">云影像（示例占位链接）</a></figcaption>
+</figure>
+<div class="lightbox" id="img-m-us"><a class="lb-close" href="#_" aria-label="关闭大图">✕ 关闭</a>
+<div class="lb-body"><svg viewBox="0 0 200 124" role="img" aria-label="示例母亲 · 甲状腺B超 2026-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><path d="M100 14 L40 108 A72 72 0 0 0 160 108 Z" fill="#1F4E79" opacity="0.8"/><circle cx="112" cy="72" r="13" fill="#D6E4F0"/><circle cx="112" cy="72" r="5" fill="#0E5E5A"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg><p><b>示例母亲 · 甲状腺B超 2026-11</b>（示意占位图，真实使用替换为遮除姓名证件后的报告缩略图）</p>
+<p>结论摘录：结论摘录：甲状腺右叶结节，大小约 6mm×4mm，建议 6 个月复查（示例原文）</p><p class="imgmeta">原件编号 M-2026-02 · 细节以原件与云影像为准，缩略图不是诊断依据</p></div></div>
+<figure class="imgcard">
+<a href="#img-m-report" aria-label="放大查看示例母亲 · 体检报告 2026-11示意图"><svg viewBox="0 0 200 124" role="img" aria-label="示例母亲 · 体检报告 2026-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><rect x="34" y="20" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="34" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="48" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="62" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="76" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="90" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg></a>
+<figcaption><b>示例母亲 · 体检报告 2026-11</b><br>结论摘录：乳腺结节，建议 3 个月后 B 超复查（示例原文）<br><span class="imgmeta">原件编号 M-2026-01 · 点击缩略图放大</span><br><span class="nocloud">无云影像，看原件</span></figcaption>
+</figure>
+<div class="lightbox" id="img-m-report"><a class="lb-close" href="#_" aria-label="关闭大图">✕ 关闭</a>
+<div class="lb-body"><svg viewBox="0 0 200 124" role="img" aria-label="示例母亲 · 体检报告 2026-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><rect x="34" y="20" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="34" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="48" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="62" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="76" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="90" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg><p><b>示例母亲 · 体检报告 2026-11</b>（示意占位图，真实使用替换为遮除姓名证件后的报告缩略图）</p>
+<p>结论摘录：结论摘录：乳腺结节，建议 3 个月后 B 超复查（示例原文）</p><p class="imgmeta">原件编号 M-2026-01 · 细节以原件与云影像为准，缩略图不是诊断依据</p></div></div>
+</div>
+<table>
+<tr><th>编号</th><th>日期</th><th>类型</th><th>结论摘录（原文）</th><th>原件位置</th></tr>
+<tr><td>M-2026-02</td><td>2026-11</td><td>甲状腺B超</td><td>右叶结节约 6mm×4mm，建议 6 个月复查（示例）</td><td>reports/母亲/2026-11-甲状腺B超-报告.pdf</td></tr>
+<tr><td>M-2026-01</td><td>2026-11</td><td>体检</td><td>乳腺结节，建议 3 个月后 B 超复查（示例）</td><td>reports/母亲/2026-11-体检报告.pdf</td></tr>
+<tr><td>M-2025-01</td><td>2025-11</td><td>甲状腺B超</td><td>右叶结节约 5mm×4mm，建议随访（示例）</td><td>reports/母亲/2025-11-甲状腺B超-报告.pdf</td></tr>
+</table>
+<p class="note">结节尺寸跨年并列原文，是否变化由医生判断，本档案不下结论。</p>
+
+<h2><span class="part-en">04 · MEDICAL VISITS</span><br>就诊记录</h2>
+<div class="visit-card"><p><b>2026-11</b> · 甲状腺结节复查 · 示例医院</p>
+<p>症状：无特殊不适（示例）　检查：甲状腺 B 超、TSH　治疗：随访观察</p><p class="note">后续：2027-05 B 超复查 · 原件编号 M-2026-02</p></div>
+
+<h2><span class="part-en">05 · MEDICATIONS</span><br>用药清单</h2>
+<p>无长期用药（示例）。</p>
+
+<h2><span class="part-en">06 · FOLLOW-UP</span><br>随访计划</h2>
+<table><tr><th>项目</th><th>间隔</th><th>下次日期</th><th>依据</th><th>状态</th></tr><tr><td>乳腺 B 超复查</td><td>3 个月</td><td class="">2027-02</td><td>2026-11 体检建议</td><td>待检查</td></tr><tr><td>甲状腺 B 超复查</td><td>6 个月</td><td class="">2027-05</td><td>2026-11 B超建议</td><td>待检查</td></tr></table>
+</section>
+
+<section class="panel" id="panel-child">
+<div class="mhead"><h2>示例孩子 <span class="badge b-yellow">中风险</span></h2>
+<p>健康概要：生长发育儿保随访，视力待复查（示例）</p>
+<table class="pinfo"><tr><th>性别</th><th>年龄</th><th>出生日期</th><th>血型</th><th>过敏史</th><th>慢性病史</th></tr>
+<tr><td>女</td><td>7</td><td>2019 年</td><td>示例血型</td><td>无</td><td>无</td></tr></table>
+<p class="note">身份证号、医保账号：本地保存，示例不填。</p>
+<p class="note">概要格：年龄 7 · 风险等级 中风险 · 最近儿保 2026-09 · 随访计划 1 项</p></div>
+
+<h2><span class="part-en">01 · HEALTH FOCUS</span><br>重点关注与随访建议</h2>
+<div class="focusgrid"><div class="focus-card"><b>视力随访</b><p>视力筛查建议 6 个月后复查（示例原文）</p><p class="note">下次动作：约视力复查，带筛查报告 · 截止：2027-03</p></div><div class="focus-card"><b>生长发育</b><p>身高体重儿保记录见体检追踪</p><p class="note">下次动作：按儿保节奏复查 · 截止：2027-09</p></div></div>
+
+<h2><span class="part-en">02 · CHECKUP HISTORY</span><br>体检追踪</h2>
+<div class="charts">
+<figure class="chart"><figcaption>示例孩子 · 身高<span class="unit">cm</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例孩子 · 身高趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">100</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">115</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">130</text>
+<polyline points="53.0,114.8 180.0,88.4 307.0,62.0" fill="none" stroke="#0E5E5A" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-09 身高 108cm</title><circle class="hit" cx="53.0" cy="114.8" r="14"/><circle cx="53.0" cy="114.8" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="2.0" y="80.8" width="192" height="22" rx="6"/><text x="98.0" y="95.8" text-anchor="middle">2024-09 身高 108cm</text></g></g>
+<text x="53.0" y="105.8" text-anchor="middle" class="vallabel">108</text>
+<g class="pt" tabindex="0"><title>2025-09 身高 114cm</title><circle class="hit" cx="180.0" cy="88.4" r="14"/><circle cx="180.0" cy="88.4" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="84.0" y="54.4" width="192" height="22" rx="6"/><text x="180.0" y="69.4" text-anchor="middle">2025-09 身高 114cm</text></g></g>
+<text x="180.0" y="79.4" text-anchor="middle" class="vallabel">114</text>
+<g class="pt" tabindex="0"><title>2026-09 身高 120cm</title><circle class="hit" cx="307.0" cy="62.0" r="14"/><circle cx="307.0" cy="62.0" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="146.0" y="28.0" width="192" height="22" rx="6"/><text x="242.0" y="43.0" text-anchor="middle">2026-09 身高 120cm</text></g></g>
+<text x="307.0" y="53.0" text-anchor="middle" class="vallabel">120</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-09</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-09</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-09</text>
+</svg>
+<p class="chartnote">儿童生长看自身走势与儿保医生评估，不套成人参考区间（虚构）。</p>
+</figure>
+<figure class="chart"><figcaption>示例孩子 · 体重<span class="unit">kg</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例孩子 · 体重趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">15</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">20</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">25</text>
+<polyline points="53.0,110.4 180.0,84.0 307.0,57.6" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-09 体重 18kg</title><circle class="hit" cx="53.0" cy="110.4" r="14"/><circle cx="53.0" cy="110.4" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="2.0" y="76.4" width="181" height="22" rx="6"/><text x="92.5" y="91.4" text-anchor="middle">2024-09 体重 18kg</text></g></g>
+<text x="53.0" y="101.4" text-anchor="middle" class="vallabel">18</text>
+<g class="pt" tabindex="0"><title>2025-09 体重 20kg</title><circle class="hit" cx="180.0" cy="84.0" r="14"/><circle cx="180.0" cy="84.0" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="89.5" y="50.0" width="181" height="22" rx="6"/><text x="180.0" y="65.0" text-anchor="middle">2025-09 体重 20kg</text></g></g>
+<text x="180.0" y="75.0" text-anchor="middle" class="vallabel">20</text>
+<g class="pt" tabindex="0"><title>2026-09 体重 22kg</title><circle class="hit" cx="307.0" cy="57.6" r="14"/><circle cx="307.0" cy="57.6" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="157.0" y="23.6" width="181" height="22" rx="6"/><text x="247.5" y="38.6" text-anchor="middle">2026-09 体重 22kg</text></g></g>
+<text x="307.0" y="48.6" text-anchor="middle" class="vallabel">22</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-09</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-09</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-09</text>
+</svg>
+<p class="chartnote">与身高同图期对照，纵轴留白（虚构）。</p>
+</figure>
+</div>
+<table>
+<tr><th>年份</th><th>异常概要</th><th>身高 cm</th><th>体重 kg</th><th>来源</th></tr>
+<tr><td>2024</td><td>儿保记录（示例）</td><td>108</td><td>18</td><td>儿保</td></tr>
+<tr><td>2025</td><td>儿保记录（示例）</td><td>114</td><td>20</td><td>儿保</td></tr>
+<tr><td>2026</td><td>视力筛查待复查（示例）</td><td>120</td><td>22</td><td>儿保</td></tr>
+</table>
+
+<h2><span class="part-en">03 · IMAGING &amp; REPORTS</span><br>影像与报告</h2>
+<div class="imggrid">
+<figure class="imgcard">
+<a href="#img-c-vision" aria-label="放大查看示例孩子 · 视力筛查 2026-09示意图"><svg viewBox="0 0 200 124" role="img" aria-label="示例孩子 · 视力筛查 2026-09示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><rect x="34" y="20" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="34" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="48" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="62" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="76" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="90" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg></a>
+<figcaption><b>示例孩子 · 视力筛查 2026-09</b><br>结论摘录：建议 6 个月后视力复查（示例原文）<br><span class="imgmeta">原件编号 C-2026-01 · 点击缩略图放大</span><br><span class="nocloud">无云影像，看原件</span></figcaption>
+</figure>
+<div class="lightbox" id="img-c-vision"><a class="lb-close" href="#_" aria-label="关闭大图">✕ 关闭</a>
+<div class="lb-body"><svg viewBox="0 0 200 124" role="img" aria-label="示例孩子 · 视力筛查 2026-09示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><rect x="34" y="20" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="34" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="48" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="62" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="76" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="90" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg><p><b>示例孩子 · 视力筛查 2026-09</b>（示意占位图，真实使用替换为遮除姓名证件后的报告缩略图）</p>
+<p>结论摘录：结论摘录：建议 6 个月后视力复查（示例原文）</p><p class="imgmeta">原件编号 C-2026-01 · 细节以原件与云影像为准，缩略图不是诊断依据</p></div></div>
+</div>
+<table>
+<tr><th>编号</th><th>日期</th><th>类型</th><th>结论摘录（原文）</th><th>原件位置</th></tr>
+<tr><td>C-2026-01</td><td>2026-09</td><td>视力筛查</td><td>建议 6 个月后视力复查（示例）</td><td>reports/孩子/2026-09-视力筛查.pdf</td></tr>
+<tr><td>C-2026-02</td><td>2026-09</td><td>儿保记录</td><td>身高 120cm，体重 22kg（示例）</td><td>reports/孩子/2026-09-儿保记录.pdf</td></tr>
+</table>
+
+<h2><span class="part-en">04 · MEDICAL VISITS</span><br>就诊记录</h2>
+<div class="visit-card"><p><b>2026-09</b> · 儿保与视力筛查 · 示例医院</p>
+<p>症状：常规儿保（示例）　检查：身高体重、视力筛查　治疗：随访观察</p><p class="note">后续：2027-03 视力复查 · 原件编号 C-2026-01</p></div>
+
+<h2><span class="part-en">05 · MEDICATIONS</span><br>用药清单</h2>
+<p>无长期用药（示例）。</p>
+
+<h2><span class="part-en">06 · FOLLOW-UP</span><br>随访计划</h2>
+<table><tr><th>项目</th><th>间隔</th><th>下次日期</th><th>依据</th><th>状态</th></tr><tr><td>视力复查</td><td>6 个月</td><td class="">2027-03</td><td>2026-09 视力筛查</td><td>待复查</td></tr></table>
+</section>
+
+<section class="panel" id="panel-self">
+<div class="mhead"><h2>示例本人 <span class="badge b-green">低风险</span></h2>
+<p>健康概要：年度体检未见明显异常（示例）</p>
+<table class="pinfo"><tr><th>性别</th><th>年龄</th><th>出生日期</th><th>血型</th><th>过敏史</th><th>慢性病史</th></tr>
+<tr><td>男</td><td>41</td><td>1985 年</td><td>示例血型</td><td>无</td><td>无</td></tr></table>
+<p class="note">身份证号、医保账号：本地保存，示例不填。</p>
+<p class="note">概要格：年龄 41 · 风险等级 低风险 · 最近体检 2026-11 · 随访计划 1 项</p></div>
+
+<h2><span class="part-en">01 · HEALTH FOCUS</span><br>重点关注与随访建议</h2>
+<div class="focusgrid"><div class="focus-card"><b>年度体检</b><p>2026-11 体检未见明显异常（示例原文）</p><p class="note">下次动作：口腔检查后按年复查 · 截止：2027-04</p></div></div>
+
+<h2><span class="part-en">02 · CHECKUP HISTORY</span><br>体检追踪</h2>
+<div class="charts">
+<figure class="chart"><figcaption>示例本人 · 体重<span class="unit">kg</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例本人 · 体重趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">66</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">70.5</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">75</text>
+<polyline points="53.0,62.0 180.0,84.0 307.0,106.0" fill="none" stroke="#0E5E5A" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 体重 72kg</title><circle class="hit" cx="53.0" cy="62.0" r="14"/><circle cx="53.0" cy="62.0" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="2.0" y="28.0" width="181" height="22" rx="6"/><text x="92.5" y="43.0" text-anchor="middle">2024-11 体重 72kg</text></g></g>
+<text x="53.0" y="53.0" text-anchor="middle" class="vallabel">72</text>
+<g class="pt" tabindex="0"><title>2025-11 体重 70.5kg</title><circle class="hit" cx="180.0" cy="84.0" r="14"/><circle cx="180.0" cy="84.0" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="78.5" y="50.0" width="203" height="22" rx="6"/><text x="180.0" y="65.0" text-anchor="middle">2025-11 体重 70.5kg</text></g></g>
+<text x="180.0" y="75.0" text-anchor="middle" class="vallabel">70.5</text>
+<g class="pt" tabindex="0"><title>2026-11 体重 69kg</title><circle class="hit" cx="307.0" cy="106.0" r="14"/><circle cx="307.0" cy="106.0" r="4" fill="#0E5E5A" class="dot"/><g class="tip"><rect x="157.0" y="72.0" width="181" height="22" rx="6"/><text x="247.5" y="87.0" text-anchor="middle">2026-11 体重 69kg</text></g></g>
+<text x="307.0" y="97.0" text-anchor="middle" class="vallabel">69</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">纵轴留白，不截断夸大变化（虚构）。</p>
+</figure>
+<figure class="chart"><figcaption>示例本人 · 空腹血糖<span class="unit">mmol/L</span></figcaption>
+<svg viewBox="0 0 340 196" role="img" aria-label="示例本人 · 空腹血糖趋势图（虚构数据）" xmlns="http://www.w3.org/2000/svg">
+<rect x="38" y="44.4" width="284" height="105.6" fill="#D6E4F0" opacity="0.55"/>
+<text x="320" y="55.4" text-anchor="end" class="bandlabel">参考区间 3.9–6.1（图内截取）</text>
+<line x1="38" y1="150.0" x2="322" y2="150.0" stroke="#E5E5E5"/>
+<text x="34" y="153.0" text-anchor="end" class="axis">4.5</text>
+<line x1="38" y1="84.0" x2="322" y2="84.0" stroke="#E5E5E5"/>
+<text x="34" y="87.0" text-anchor="end" class="axis">5.5</text>
+<line x1="38" y1="18.0" x2="322" y2="18.0" stroke="#E5E5E5"/>
+<text x="34" y="21.0" text-anchor="end" class="axis">6.5</text>
+<polyline points="53.0,103.8 180.0,97.2 307.0,90.6" fill="none" stroke="#1F4E79" stroke-width="2.5"/>
+<g class="pt" tabindex="0"><title>2024-11 5.2</title><circle class="hit" cx="53.0" cy="103.8" r="14"/><circle cx="53.0" cy="103.8" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="2.0" y="69.8" width="137" height="22" rx="6"/><text x="70.5" y="84.8" text-anchor="middle">2024-11 5.2</text></g></g>
+<text x="53.0" y="94.8" text-anchor="middle" class="vallabel">5.2</text>
+<g class="pt" tabindex="0"><title>2025-11 5.3</title><circle class="hit" cx="180.0" cy="97.2" r="14"/><circle cx="180.0" cy="97.2" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="111.5" y="63.2" width="137" height="22" rx="6"/><text x="180.0" y="78.2" text-anchor="middle">2025-11 5.3</text></g></g>
+<text x="180.0" y="88.2" text-anchor="middle" class="vallabel">5.3</text>
+<g class="pt" tabindex="0"><title>2026-11 5.4</title><circle class="hit" cx="307.0" cy="90.6" r="14"/><circle cx="307.0" cy="90.6" r="4" fill="#1F4E79" class="dot"/><g class="tip"><rect x="201.0" y="56.6" width="137" height="22" rx="6"/><text x="269.5" y="71.6" text-anchor="middle">2026-11 5.4</text></g></g>
+<text x="307.0" y="81.6" text-anchor="middle" class="vallabel">5.4</text>
+<text x="53.0" y="168" text-anchor="middle" class="axis">2024-11</text>
+<text x="180.0" y="168" text-anchor="middle" class="axis">2025-11</text>
+<text x="307.0" y="168" text-anchor="middle" class="axis">2026-11</text>
+</svg>
+<p class="chartnote">同一机构连续测量（虚构）。</p>
+</figure>
+</div>
+<table>
+<tr><th>年份</th><th>异常概要</th><th>体重 kg</th><th>空腹血糖</th><th>机构</th></tr>
+<tr><td>2024</td><td>未见明显异常（示例）</td><td>72</td><td>5.2</td><td>示例机构A</td></tr>
+<tr><td>2025</td><td>未见明显异常（示例）</td><td>70.5</td><td>5.3</td><td>示例机构A</td></tr>
+<tr><td>2026</td><td>未见明显异常（示例）</td><td>69</td><td>5.4</td><td>示例机构A</td></tr>
+</table>
+
+<h2><span class="part-en">03 · IMAGING &amp; REPORTS</span><br>影像与报告</h2>
+<div class="imggrid">
+<figure class="imgcard">
+<a href="#img-s-report" aria-label="放大查看示例本人 · 体检报告 2026-11示意图"><svg viewBox="0 0 200 124" role="img" aria-label="示例本人 · 体检报告 2026-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><rect x="34" y="20" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="34" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="48" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="62" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="76" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="90" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg></a>
+<figcaption><b>示例本人 · 体检报告 2026-11</b><br>结论摘录：未见明显异常，建议年度复查（示例原文）<br><span class="imgmeta">原件编号 S-2026-01 · 点击缩略图放大</span><br><span class="nocloud">无云影像，看原件</span></figcaption>
+</figure>
+<div class="lightbox" id="img-s-report"><a class="lb-close" href="#_" aria-label="关闭大图">✕ 关闭</a>
+<div class="lb-body"><svg viewBox="0 0 200 124" role="img" aria-label="示例本人 · 体检报告 2026-11示意占位图（虚构，非真实影像）" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="124" fill="#F5F5F5"/><rect x="34" y="20" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="34" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="48" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="62" width="132" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="76" width="106" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><rect x="34" y="90" width="80" height="6" rx="3" fill="#8A8A8A" opacity="0.6"/><text x="100" y="118" text-anchor="middle" font-size="10" fill="#8A8A8A">示意图 · 虚构占位</text></svg><p><b>示例本人 · 体检报告 2026-11</b>（示意占位图，真实使用替换为遮除姓名证件后的报告缩略图）</p>
+<p>结论摘录：结论摘录：未见明显异常，建议年度复查（示例原文）</p><p class="imgmeta">原件编号 S-2026-01 · 细节以原件与云影像为准，缩略图不是诊断依据</p></div></div>
+</div>
+<table>
+<tr><th>编号</th><th>日期</th><th>类型</th><th>结论摘录（原文）</th><th>原件位置</th></tr>
+<tr><td>S-2026-01</td><td>2026-11</td><td>体检</td><td>未见明显异常，建议年度复查（示例）</td><td>reports/本人/2026-11-体检报告.pdf</td></tr>
+</table>
+
+<h2><span class="part-en">04 · MEDICAL VISITS</span><br>就诊记录</h2>
+<div class="visit-card"><p><b>2026-11</b> · 年度体检 · 示例体检中心</p>
+<p>症状：常规体检（示例）　检查：体检套餐　治疗：无</p><p class="note">后续：2027-04 口腔检查 · 原件编号 S-2026-01</p></div>
+
+<h2><span class="part-en">05 · MEDICATIONS</span><br>用药清单</h2>
+<p>无长期用药（示例）。</p>
+
+<h2><span class="part-en">06 · FOLLOW-UP</span><br>随访计划</h2>
+<table><tr><th>项目</th><th>间隔</th><th>下次日期</th><th>依据</th><th>状态</th></tr><tr><td>口腔检查</td><td>年度</td><td class="">2027-04</td><td>2026-11 体检建议</td><td>待检查</td></tr></table>
+</section>
+
+<section class="panel" id="panel-grandpa">
+<div class="mhead"><h2>示例外公 <span class="badge">未知（无体检）</span></h2>
+<p>健康概要：尚无体检记录，先完成首次体检再建档（示例）</p>
+<table class="pinfo"><tr><th>性别</th><th>年龄</th><th>出生日期</th><th>血型</th><th>过敏史</th><th>慢性病史</th></tr>
+<tr><td>男</td><td>78</td><td>1948 年</td><td>未记录</td><td>未记录</td><td>未记录</td></tr></table>
+<p class="note">身份证号、医保账号：本地保存，示例不填。</p>
+<p class="note">概要格：年龄 78 · 风险等级 未知（无体检）· 最近体检 无 · 随访计划 1 项</p></div>
+
+<h2><span class="part-en">01 · HEALTH FOCUS</span><br>重点关注与随访建议</h2>
+<div class="focusgrid"><div class="focus-card"><b>首次体检</b><p>尚无体检记录，风险未知不猜等级</p><p class="note">下次动作：家人商量后预约首次体检 · 截止：2027-01 待决策</p></div></div>
+
+<h2><span class="part-en">02 · CHECKUP HISTORY</span><br>首次体检清单（尚无体检记录）</h2>
+<table>
+<tr><th>建议项目</th><th>准备事项</th><th>状态</th></tr>
+<tr><td>基础体检套餐（以机构/医生建议为准）</td><td>空腹、带既往病历与用药清单</td><td>待决策</td></tr>
+<tr><td>血压、血糖、血脂</td><td>记录近一周用药</td><td>待决策</td></tr>
+<tr><td>心电图、腹部超声</td><td>按机构要求准备</td><td>待决策</td></tr>
+</table>
+<p class="note">项目仅为建档清单示例，具体查什么听医生和体检机构建议，本档案不做检查推荐结论。</p>
+
+<h2><span class="part-en">03 · IMAGING &amp; REPORTS</span><br>影像与报告</h2>
+<p>暂无报告原件。首次体检后按编号归档，结论摘录照抄原文。</p>
+
+<h2><span class="part-en">04 · MEDICAL VISITS</span><br>就诊记录</h2>
+<p>暂无记录（示例）。</p>
+
+<h2><span class="part-en">05 · MEDICATIONS</span><br>用药清单</h2>
+<p>未记录，首次体检前先问清长期用药并补台账。</p>
+
+<h2><span class="part-en">06 · FOLLOW-UP</span><br>随访计划</h2>
+<table><tr><th>项目</th><th>间隔</th><th>下次日期</th><th>依据</th><th>状态</th></tr><tr><td>首次体检预约</td><td>—</td><td class="">2027-01</td><td>无体检记录，先建档</td><td>待决策</td></tr></table>
+</section>
+</div>
+
+</div>
+</body>
+</html>

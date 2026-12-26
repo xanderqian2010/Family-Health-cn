@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.pyc
+# 真实健康档案永不进仓库
+reports/
+private/
+*.local.html

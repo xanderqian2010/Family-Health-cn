@@ -1,6 +1,6 @@
 # 家庭健康档案管理 Skill
 
-![虚构示例预览](assets/preview.png)
+![虚构示例预览](assets/preview.svg)
 
 > 上图为虚构示例示意图，成品见 `examples/虚构示例档案.html`。
 
